@@ -1,17 +1,12 @@
 name: E2E Test
 
-on:
-  workflow_dispatch:
-  push:
-    branches: ['**']
-  pull_request:
-    branches: ['**']
+on: push
 
 jobs:
   skip_check:
     name: Skip Check
     continue-on-error: true
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     outputs:
       should_skip: ${{ steps.skip_check.outputs.should_skip }}
     steps:
@@ -20,26 +15,17 @@ jobs:
         with:
           concurrent_skipping: 'never'
           skip_after_successful_duplicate: 'true'
-          paths: '[
-            ".github/workflows/e2e-test.yml",
-            "gem/**",
-            "e2e/**",
-            "Gemfile.lock",
-            "bun.lockb"
-            ]'
-          paths_ignore: '[
-            "gem/config/**",
-            "gem/locales/**",
-            "!gem/locales/en.yml",
-            "**/*.md"
-            ]'
+          paths: '[ ".github/workflows/e2e-test.yml", "gem/**", "e2e/**", "Gemfile.lock",
+            "bun.lockb" ]'
+          paths_ignore: '[ "gem/config/**", "gem/locales/**", "!gem/locales/en.yml",
+            "**/*.md" ]'
           do_not_skip: '["workflow_dispatch"]'
 
   e2e_test:
     needs: skip_check
     if: ${{ needs.skip_check.outputs.should_skip != 'true' }}
     name: E2E [${{ matrix.app }}] Test
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     strategy:
       matrix:
         app: ['demo', 'repro', 'rails', 'calendar']

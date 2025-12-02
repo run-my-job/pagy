@@ -1,17 +1,12 @@
 name: Ruby Test
 
-on:
-  workflow_dispatch:
-  push:
-    branches: ['**']
-  pull_request:
-    branches: ['**']
+on: push
 
 jobs:
   skip_check:
     name: Skip Check
     continue-on-error: true
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     outputs:
       should_skip: ${{ steps.skip_check.outputs.should_skip }}
     steps:
@@ -20,29 +15,17 @@ jobs:
         with:
           concurrent_skipping: 'never'
           skip_after_successful_duplicate: 'true'
-          paths: '[
-            ".github/workflows/ruby-test.yml",
-            ".simplecov",
-            ".rubocop",
-            "gem/**",
-            "Gemfile.lock",
-            "Rakefile",
-            "test/**",
-            "tasks/**"
-            ]'
-          paths_ignore: '[
-            "gem/config/**",
-            "gem/locales/**",
-            "!gem/locales/en.yml",
-            "**/*.md"
-            ]'
+          paths: '[ ".github/workflows/ruby-test.yml", ".simplecov", ".rubocop", "gem/**",
+            "Gemfile.lock", "Rakefile", "test/**", "tasks/**" ]'
+          paths_ignore: '[ "gem/config/**", "gem/locales/**", "!gem/locales/en.yml",
+            "**/*.md" ]'
           do_not_skip: '["workflow_dispatch"]'
 
   ruby_test:
     needs: skip_check
     if: ${{ needs.skip_check.outputs.should_skip != 'true' }}
     name: Ruby ${{ matrix.ruby-version }} Test
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     strategy:
       matrix:
         # Tired to fix dependencies problem of other projects
